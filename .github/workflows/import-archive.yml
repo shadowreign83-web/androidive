@@ -1,5 +1,5 @@
 
-name: Import Androidive Archive and Build APK
+name: Androidive APK Build
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  extract-and-build:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,15 +24,12 @@ jobs:
           from pathlib import Path
 
           root = Path.cwd().resolve()
-          archive = root / "androidive.zip"
-
-          with zipfile.ZipFile(archive) as z:
+          with zipfile.ZipFile(root / "androidive.zip") as z:
               for item in z.infolist():
                   p = Path(item.filename)
                   if p.is_absolute() or ".." in p.parts:
                       raise Exception("Unsafe archive path")
               z.extractall(root)
-
           print("Extraction successful")
           PY
 
@@ -57,15 +54,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
+      - name: Install Android SDK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          yes | sdkmanager --licenses
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
-      - name: Build and test Android
+      - name: Build and test
         working-directory: androidive-android
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
           chmod +x gradlew
           ./gradlew testDebugUnitTest lintDebug assembleDebug
