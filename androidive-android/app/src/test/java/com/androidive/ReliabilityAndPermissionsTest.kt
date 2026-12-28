@@ -1,4 +1,3 @@
-
 package com.androidive
 
 import com.androidive.agent.actions.AgentAction
@@ -60,7 +59,7 @@ private class DeterministicPhase3Provider(
 
     override suspend fun initialize(config: ProviderConfig): AppResult<Unit> {
         if (rejectInitMessage != null) return AppResult.Error(rejectInitMessage)
-        if (config.apiKey.isNullOrBlank()) return AppResult.Error("Missing credentials")
+        if (config.apiKey.isBlank()) return AppResult.Error("Missing credentials")
         return AppResult.Success(Unit)
     }
 
@@ -82,7 +81,6 @@ private class DeterministicPhase3Provider(
     override suspend fun sendAudioChunk(pcm16Bytes: ByteArray, sampleRateHz: Int) = AppResult.Success(Unit)
     override suspend fun sendImageFrame(jpegBytes: ByteArray, width: Int, height: Int) = AppResult.Success(Unit)
     override suspend fun sendToolResult(response: ToolCallResponse) = AppResult.Success(Unit)
-
     override suspend fun interrupt(): AppResult<Unit> {
         _events.tryEmit(ProviderEvent.Interrupted)
         return AppResult.Success(Unit)
@@ -130,6 +128,7 @@ class ReliabilityAndPermissionsTest {
         assertEquals(SessionState.CONNECTED, manager.snapshot.value.state)
         assertEquals(1, provider.connectCalls)
 
+        // Schedule a backoff reconnect, then immediately stop before the delay elapses.
         provider.emitRecoverableError("Socket dropped")
         runCurrent()
         assertEquals(SessionState.CONNECTING, manager.snapshot.value.state)
@@ -197,10 +196,12 @@ class ReliabilityAndPermissionsTest {
         val tap = AgentAction.MockTap("tap_after_lock", 0.5f, 0.5f, "Submit", "Should be denied")
         assertTrue(gate.evaluate(tap) is ModeGateDecision.Denied)
 
+        // Explicit resume unlocks autonomous actions.
         gate.authorizeControlResume()
         assertFalse(gate.state.value.autonomousControlLocked)
         assertTrue(gate.evaluate(tap) is ModeGateDecision.Allow)
 
+        // Stop deactivates overlay cleanly.
         overlay.setOverlayActive(false)
         assertFalse(overlay.snapshot.value.isOverlayActive)
     }
