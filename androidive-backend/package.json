@@ -1,0 +1,15 @@
+{
+  "name": "androidive-token-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent HTTPS session-token issuer keeping permanent AI provider API keys off Android devices.",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "test": "tsx --test src/backend.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

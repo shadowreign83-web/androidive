@@ -1,0 +1,5 @@
+-keepattributes *Annotation*
+-keep class kotlinx.serialization.** { *; }
+-keepclassmembers class com.androidive.ai.** { *; }
+-keep class com.androidive.core.database.** { *; }
+-dontwarn okhttp3.**

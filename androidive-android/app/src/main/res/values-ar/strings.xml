@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أندرويديف</string>
+    <string name="start_live_session">بدء جلسة مباشرة</string>
+    <string name="voice_interaction">إدخال صوتي</string>
+    <string name="screen_sharing_active">مشاركة الشاشة نشطة</string>
+    <string name="screen_sharing_inactive">مشاركة الشاشة متوقفة</string>
+    <string name="current_provider">المزود الحالي</string>
+    <string name="recent_tasks">المهام الأخيرة</string>
+    <string name="settings">الإعدادات</string>
+    <string name="history">السجل</string>
+    <string name="live">مباشر</string>
+    <string name="diagnostics">التشخيص</string>
+    <string name="diag_subtitle">حالة التشغيل المباشرة دون تسجيل أي مفاتيح أو محتوى للشاشة.</string>
+    <string name="diag_refresh">تحديث</string>
+    <string name="diag_unavailable">غير متاح</string>
+    <string name="diag_warnings_title">تحذيرات نشطة</string>
+    <string name="diag_section_session">الجلسة والوضع</string>
+    <string name="diag_section_provider">اتصال المزود</string>
+    <string name="diag_section_audio">محرك الصوت</string>
+    <string name="diag_section_capture">التقاط الشاشة والإطارات</string>
+    <string name="diag_section_resources">المعالج والذاكرة والبطارية</string>
+    <string name="diag_section_events">الأخطاء والتحذيرات الأخيرة</string>
+    <string name="diag_no_errors">لا توجد أخطاء أو تحذيرات مسجلة.</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استئناف</string>
+    <string name="interrupt">مقاطعة</string>
+    <string name="stop">إيقاف</string>
+    <string name="confirm_action">تأكيد الإجراء</string>
+    <string name="cancel">إلغاء</string>
+    <string name="api_keys">مفاتيح API</string>
+    <string name="model_selection">اختيار النموذج</string>
+    <string name="language">اللغة</string>
+    <string name="privacy">الخصوصية</string>
+    <string name="permissions">الأذونات</string>
+    <string name="test_connection">اختبار الاتصال</string>
+    <string name="capture_notification_title">مشاركة شاشة أندرويديف</string>
+    <string name="capture_notification_text">تتم مشاركة شاشتك مع جلسة الوكيل النشطة. اضغط على إيقاف للإنهاء فوراً.</string>
+    <string name="accessibility_service_label">تحكم وكيل أندرويديف (اختياري)</string>
+    <string name="accessibility_service_description">ينفّذ فقط الإيماءات المعتمدة والموافق عليها من المستخدم ويعرض حدود العناصر غير الحساسة مع المؤشر المرئي لأندرويديف.</string>
+    <string name="mode_guide">وضع الإرشاد</string>
+    <string name="mode_control">وضع التحكم</string>
+    <string name="takeover">استعادة التحكم</string>
+    <string name="overlay_permission">العرض فوق التطبيقات الأخرى</string>
+    <string name="clear_annotations">مسح الرسومات</string>
+</resources>

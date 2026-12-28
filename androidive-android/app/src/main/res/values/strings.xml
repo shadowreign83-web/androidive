@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Androidive</string>
+    <string name="start_live_session">Start Live Session</string>
+    <string name="voice_interaction">Voice Input</string>
+    <string name="screen_sharing_active">Screen sharing active</string>
+    <string name="screen_sharing_inactive">Screen sharing off</string>
+    <string name="current_provider">Current provider</string>
+    <string name="recent_tasks">Recent tasks</string>
+    <string name="settings">Settings</string>
+    <string name="history">History</string>
+    <string name="live">Live</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="diag_subtitle">Live runtime status with zero credentials or screen contents recorded.</string>
+    <string name="diag_refresh">Refresh</string>
+    <string name="diag_unavailable">Unavailable</string>
+    <string name="diag_warnings_title">Active warnings</string>
+    <string name="diag_section_session">Session &amp; mode</string>
+    <string name="diag_section_provider">Provider connection</string>
+    <string name="diag_section_audio">Audio engine</string>
+    <string name="diag_section_capture">Screen capture &amp; frames</string>
+    <string name="diag_section_resources">CPU, memory &amp; battery</string>
+    <string name="diag_section_events">Recent errors &amp; warnings</string>
+    <string name="diag_no_errors">No errors or warnings recorded.</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="interrupt">Interrupt</string>
+    <string name="stop">Stop</string>
+    <string name="confirm_action">Confirm action</string>
+    <string name="cancel">Cancel</string>
+    <string name="api_keys">API keys</string>
+    <string name="model_selection">Model selection</string>
+    <string name="language">Language</string>
+    <string name="privacy">Privacy</string>
+    <string name="permissions">Permissions</string>
+    <string name="test_connection">Test connection</string>
+    <string name="capture_notification_title">Androidive screen sharing</string>
+    <string name="capture_notification_text">Sharing your screen with the active agent session. Tap Stop to end immediately.</string>
+    <string name="accessibility_service_label">Androidive Agent Control (Optional)</string>
+    <string name="accessibility_service_description">Executes only validated, user-approved gestures and exposes non-sensitive element bounds while showing the visible Androidive cursor.</string>
+    <string name="mode_guide">Guide mode</string>
+    <string name="mode_control">Control mode</string>
+    <string name="takeover">Takeover</string>
+    <string name="overlay_permission">Display over other apps</string>
+    <string name="clear_annotations">Clear annotations</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Androidive",
+  "description": "Phase 1 foundation, real-time agent core, interactive simulator, and downloadable Android Studio Kotlin/Compose project for Androidive.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
