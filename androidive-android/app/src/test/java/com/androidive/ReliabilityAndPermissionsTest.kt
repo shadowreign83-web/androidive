@@ -59,7 +59,7 @@ private class DeterministicPhase3Provider(
 
     override suspend fun initialize(config: ProviderConfig): AppResult<Unit> {
         if (rejectInitMessage != null) return AppResult.Error(rejectInitMessage)
-        if (config.apiKey.isBlank()) return AppResult.Error("Missing credentials")
+        if (config.apiKey.isNullOrBlank()) return AppResult.Error("Missing credentials")
         return AppResult.Success(Unit)
     }
 
