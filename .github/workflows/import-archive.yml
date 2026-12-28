@@ -33,13 +33,34 @@ jobs:
           print("Extraction successful")
           PY
 
+      - name: Fix nullable API key test
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("androidive-android/app/src/test/java/com/androidive/ReliabilityAndPermissionsTest.kt")
+          s = p.read_text()
+          old = "config.apiKey.isBlank()"
+          new = "config.apiKey.isNullOrBlank()"
+
+          count = s.count(old)
+          if count == 1:
+              s = s.replace(old, new)
+              p.write_text(s)
+              print("Nullable API key fix applied")
+          elif count == 0 and new in s:
+              print("Fix already present")
+          else:
+              raise SystemExit(f"Unexpected source state: {count} old matches")
+          PY
+
       - name: Commit project files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- . ':!androidive.zip' ':!.github/workflows/android-build.yml' ':!.github/workflows/import-archive.yml'
           if ! git diff --cached --quiet; then
-            git commit -m "Import Androidive project"
+            git commit -m "Import Androidive project with test fix"
             git push
           fi
 
@@ -50,27 +71,16 @@ jobs:
           java-version: '17'
 
       - name: Locate Android SDK
-        shell: bash
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager not found"
-            find "$ANDROID_HOME" -maxdepth 4 -type f | head -100
-            exit 1
-          fi
-
-          echo "Found: $SDKMANAGER"
-          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          test -n "$SDKMANAGER"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
 
       - name: Install SDK packages
         run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
