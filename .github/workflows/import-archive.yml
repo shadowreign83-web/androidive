@@ -1,5 +1,5 @@
 
-name: Import Androidive Archive
+name: Import Androidive Archive and Build APK
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  extract:
+  extract-and-build:
     runs-on: ubuntu-latest
 
     steps:
@@ -33,15 +33,46 @@ jobs:
                       raise Exception("Unsafe archive path")
               z.extractall(root)
 
-          print("Archive extracted successfully")
+          print("Extraction successful")
           PY
 
-      - name: Commit extracted files
+      - name: Commit project files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git reset -- androidive.zip
-          git diff --cached --quiet && exit 0
-          git commit -m "Import Androidive project"
-          git push
+
+          git add -A -- . \
+            ':!androidive.zip' \
+            ':!.github/workflows/android-build.yml' \
+            ':!.github/workflows/import-archive.yml'
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Import Androidive project"
+            git push
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build and test Android
+        working-directory: androidive-android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest lintDebug assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Androidive-debug-APK
+          path: androidive-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
