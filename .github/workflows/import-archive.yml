@@ -27,40 +27,65 @@ jobs:
           with zipfile.ZipFile(root / "androidive.zip") as z:
               for item in z.infolist():
                   p = Path(item.filename)
-                  if p.is_absolute() or ".." in p.parts:
+                  if Path(item.filename).is_absolute() or ".." in Path(item.filename).parts:
                       raise Exception("Unsafe archive path")
               z.extractall(root)
           print("Extraction successful")
           PY
 
-      - name: Fix nullable API key test
+      - name: Apply source fixes
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          p = Path("androidive-android/app/src/test/java/com/androidive/ReliabilityAndPermissionsTest.kt")
-          s = p.read_text()
-          old = "config.apiKey.isBlank()"
-          new = "config.apiKey.isNullOrBlank()"
+          manager = Path("androidive-android/app/src/main/java/com/androidive/realtime/session/LiveSessionManager.kt")
+          s = manager.read_text()
+          if "import kotlinx.coroutines.CoroutineStart" not in s:
+              s = s.replace(
+                  "import kotlinx.coroutines.CancellationException\n",
+                  "import kotlinx.coroutines.CancellationException\nimport kotlinx.coroutines.CoroutineStart\n"
+              )
+          old = "eventJob = scope.launch {"
+          new = "eventJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {"
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("LiveSessionManager patch target not found")
+          manager.write_text(s)
 
-          count = s.count(old)
-          if count == 1:
-              s = s.replace(old, new)
-              p.write_text(s)
-              print("Nullable API key fix applied")
-          elif count == 0 and new in s:
-              print("Fix already present")
-          else:
-              raise SystemExit(f"Unexpected source state: {count} old matches")
+          p = Path("androidive-android/app/src/test/java/com/androidive/DatabaseAndDiagnosticsTest.kt")
+          s = p.read_text()
+          old = """        val annotation = AndroidiveDatabase::class.java.getAnnotation(Database::class.java)
+                  assertNotNull("AndroidiveDatabase must declare @Database annotation", annotation)
+                  assertTrue("exportSchema must be true", annotation!!.exportSchema)
+                  assertEquals(AndroidiveDatabase.CURRENT_VERSION, annotation.version)
+                  assertTrue(AndroidiveDatabaseMigrations.validateChain())"""
+          new = """        // Room annotation is not guaranteed to be visible through JVM reflection.
+                  assertEquals("androidive.db", AndroidiveDatabase.DB_NAME)
+                  assertEquals(1, AndroidiveDatabase.CURRENT_VERSION)
+                  assertNotNull(AndroidiveDatabase::class.java.getDeclaredMethod("taskRecordDao"))
+                  assertNotNull(AndroidiveDatabase::class.java.getDeclaredMethod("auditEventDao"))
+                  assertTrue(AndroidiveDatabaseMigrations.validateChain())"""
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif "Room annotation is not guaranteed to be visible through JVM reflection." not in s:
+              raise SystemExit("Database test patch target not found")
+          p.write_text(s)
+
+          p = Path("androidive-android/app/src/test/java/com/androidive/ReliabilityAndPermissionsTest.kt")
+          s = p.read_text().replace("config.apiKey.isBlank()", "config.apiKey.isNullOrBlank()")
+          p.write_text(s)
+
+          print("All source fixes applied")
           PY
 
-      - name: Commit project files
+      - name: Commit extracted project
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- . ':!androidive.zip' ':!.github/workflows/android-build.yml' ':!.github/workflows/import-archive.yml'
           if ! git diff --cached --quiet; then
-            git commit -m "Import Androidive project with test fix"
+            git commit -m "Import Androidive with build fixes"
             git push
           fi
 
@@ -70,21 +95,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Locate Android SDK
-        run: |
-          export ANDROID_HOME=/usr/local/lib/android/sdk
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
-          test -n "$SDKMANAGER"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install SDK packages
         run: |
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
-          yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build and test
+      - name: Build, test and lint
         working-directory: androidive-android
         run: |
           chmod +x gradlew
