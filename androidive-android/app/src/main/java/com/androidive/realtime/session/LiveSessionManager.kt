@@ -8,6 +8,7 @@ import com.androidive.core.common.DispatcherProvider
 import com.androidive.diagnostics.PerformanceMonitor
 import com.androidive.diagnostics.StructuredLogger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -117,7 +118,7 @@ class LiveSessionManager @Inject constructor(
         activeConfig = config
 
         eventJob?.cancel()
-        eventJob = scope.launch {
+        eventJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
             provider.events.collect { event -> handleProviderEvent(event) }
         }
 
